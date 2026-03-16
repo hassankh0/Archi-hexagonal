@@ -148,10 +148,11 @@ class CompteBancaireTest {
     }
 
     @Test
-    void genererReleve_operations_should_be_in_antichronological_order() {
+    void genererReleve_operations_should_be_in_antichronological_order() throws InterruptedException {
         CompteBancaire compteBancaire = new CompteBancaire("ACC-001", new BigDecimal("1000.00"));
 
         compteBancaire.deposer(new BigDecimal("100.00"));
+        Thread.sleep(100); // Attendre pour garantir des timestamps différents
         compteBancaire.retirer(new BigDecimal("50.00"));
 
         Releve releve = compteBancaire.genererReleve();
