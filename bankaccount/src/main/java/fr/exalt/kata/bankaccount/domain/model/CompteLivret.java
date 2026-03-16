@@ -27,6 +27,11 @@ public class CompteLivret extends CompteBancaire {
     }
 
     @Override
+    protected String getTypeCompte() {
+        return "Livret d'Épargne";
+    }
+
+    @Override
     protected boolean canDeposer(BigDecimal montant) {
         return plafondDepot.compareTo(getSolde().add(montant)) >= 0;
     }
