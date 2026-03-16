@@ -1,9 +1,9 @@
 package fr.exalt.kata.bankaccount.adapter.in.rest.controller;
 
 import java.math.BigDecimal;
+import java.util.UUID;
 
 import org.springframework.http.ResponseEntity;
-import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import fr.exalt.kata.bankaccount.application.port.in.CompteBancaireUserCase;
+import fr.exalt.kata.bankaccount.domain.model.CompteBancaire;
 
 @RestController
 @RequestMapping("/comptebancaire")
@@ -88,6 +89,39 @@ public class CompteBancaireController {
             return ResponseEntity.ok("Retrait de " + montant + " effectué avec succès");
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body("Erreur lors du retrait: " + e.getMessage());
+        }
+    }
+
+    @PostMapping("/creer/courant")
+    public ResponseEntity<?> creerCompteCourant(
+            @RequestParam BigDecimal solde,
+            @RequestParam BigDecimal montantDecouvert) {
+        if (solde == null || solde.compareTo(BigDecimal.ZERO) < 0) {
+            return ResponseEntity.badRequest().body("Le solde ne doit pas être négatif");
+        }
+        if (montantDecouvert == null || montantDecouvert.compareTo(BigDecimal.ZERO) < 0) {
+            return ResponseEntity.badRequest().body("Le montant découvert ne doit pas être négatif");
+        }
+        try {
+            String numeroCompte = "ACC-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
+            CompteBancaire resultat = compteBancaireService.creerCompteCourant(numeroCompte, solde, montantDecouvert);
+            return ResponseEntity.ok(resultat);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body("Erreur: " + e.getMessage());
+        }
+    }
+
+    @PostMapping("/creer/livret")
+    public ResponseEntity<?> creerLivret(@RequestParam BigDecimal plafondDepot) {
+        if (plafondDepot == null || plafondDepot.compareTo(BigDecimal.ZERO) <= 0) {
+            return ResponseEntity.badRequest().body("Le plafond doit être supérieur à zéro");
+        }
+        try {
+            String numeroCompte = "LIV-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
+            CompteBancaire resultat = compteBancaireService.creerLivret(numeroCompte, plafondDepot);
+            return ResponseEntity.ok(resultat);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body("Erreur: " + e.getMessage());
         }
     }
 }
