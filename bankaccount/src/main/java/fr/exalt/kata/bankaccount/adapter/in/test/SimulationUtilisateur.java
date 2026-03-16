@@ -31,19 +31,17 @@ public class SimulationUtilisateur {
         service.deposer("ACC-001", new BigDecimal("500"));
         service.retirer("ACC-001", new BigDecimal("200"));
         
-        CompteBancaire result = repo.findByNumeroCompte("ACC-001")
-                .orElseThrow(() -> new RuntimeException("Compte non trouvé"));
-        System.out.println("Solde: " + result.getSolde());
-        System.out.println("Découvert autorisé: " + result.getMontantDecouvertAutoriser());
-
         // Simulation Livret d'Épargne
         service.deposer("LIV-001", new BigDecimal("2000"));
         service.retirer("LIV-001", new BigDecimal("500"));
         
-        CompteLivret resultLivret = (CompteLivret) repo.findByNumeroCompte("LIV-001")
+        // Récupérer les comptes et générer les relevés
+        CompteBancaire compteFinal = repo.findByNumeroCompte("ACC-001")
+                .orElseThrow(() -> new RuntimeException("Compte non trouvé"));
+        CompteLivret livretFinal = (CompteLivret) repo.findByNumeroCompte("LIV-001")
                 .orElseThrow(() -> new RuntimeException("Livret non trouvé"));
-        System.out.println("Solde: " + resultLivret.getSolde());
-        System.out.println("Plafond: " + resultLivret.getPlafondDepot());
-        System.out.println("Espace disponible: " + resultLivret.getEspaceDisponible());
+        
+        System.out.println(compteFinal.genererReleve());
+        System.out.println(livretFinal.genererReleve());
     }
 }
