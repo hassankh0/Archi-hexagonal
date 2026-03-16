@@ -1,4 +1,4 @@
-﻿package fr.exalt.kata.bankaccount.domain.model;
+package fr.exalt.kata.bankaccount.domain.model;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;

@@ -1,4 +1,4 @@
-﻿package fr.exalt.kata.bankaccount.adapter.in.rest.controller;
+package fr.exalt.kata.bankaccount.adapter.in.rest.controller;
 
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
@@ -37,7 +37,7 @@ class CompteBancaireControllerTest {
         mockMvc.perform(post("/comptebancaire/{numeroCompte}/deposer", numeroCompte)
                 .param("montant", montant.toString()))
                 .andExpect(status().isOk())
-                .andExpect(content().string("D├®p├┤t de " + montant + " effectu├® avec succ├¿s"));
+                .andExpect(content().string("Dépôt de " + montant + " effectué avec succès"));
     }
 
     @Test
@@ -45,13 +45,13 @@ class CompteBancaireControllerTest {
         String numeroCompte = "ACC-404";
         BigDecimal montant = new BigDecimal("50.00");
 
-        doThrow(new IllegalArgumentException("Compte bancaire non trouv├®"))
+        doThrow(new IllegalArgumentException("Compte bancaire non trouvé"))
                 .when(compteBancaireService).deposer(numeroCompte, montant);
 
         mockMvc.perform(post("/comptebancaire/{numeroCompte}/deposer", numeroCompte)
                 .param("montant", montant.toString()))
                 .andExpect(status().isBadRequest())
-                .andExpect(content().string("Erreur lors du d├®p├┤t: Compte bancaire non trouv├®"));
+                .andExpect(content().string("Erreur lors du dépôt: Compte bancaire non trouvé"));
     }
 
     @Test
@@ -59,13 +59,10 @@ class CompteBancaireControllerTest {
         String numeroCompte = "ACC-001";
         BigDecimal montant = new BigDecimal("-10.00");
 
-        doThrow(new IllegalArgumentException("Montant invalide"))
-                .when(compteBancaireService).deposer(numeroCompte, montant);
-
         mockMvc.perform(post("/comptebancaire/{numeroCompte}/deposer", numeroCompte)
                 .param("montant", montant.toString()))
                 .andExpect(status().isBadRequest())
-                .andExpect(content().string("Erreur lors du d├®p├┤t: Montant invalide"));
+                .andExpect(content().string("Le montant doit être supérieur à zéro"));
     }
 
     @Test
@@ -78,7 +75,7 @@ class CompteBancaireControllerTest {
         mockMvc.perform(post("/comptebancaire/{numeroCompte}/retirer", numeroCompte)
                 .param("montant", montant.toString()))
                 .andExpect(status().isOk())
-                .andExpect(content().string("Retrait de " + montant + " effectu├® avec succ├¿s"));
+                .andExpect(content().string("Retrait de " + montant + " effectué avec succès"));
     }
 
     @Test
@@ -86,13 +83,13 @@ class CompteBancaireControllerTest {
         String numeroCompte = "ACC-404";
         BigDecimal montant = new BigDecimal("30.00");
 
-        doThrow(new IllegalArgumentException("Compte bancaire non trouv├®"))
+        doThrow(new IllegalArgumentException("Compte bancaire non trouvé"))
                 .when(compteBancaireService).retirer(numeroCompte, montant);
 
         mockMvc.perform(post("/comptebancaire/{numeroCompte}/retirer", numeroCompte)
                 .param("montant", montant.toString()))
                 .andExpect(status().isBadRequest())
-                .andExpect(content().string("Erreur lors du retrait: Compte bancaire non trouv├®"));
+                .andExpect(content().string("Erreur lors du retrait: Compte bancaire non trouvé"));
     }
 
     @Test
@@ -114,12 +111,9 @@ class CompteBancaireControllerTest {
         String numeroCompte = "ACC-001";
         BigDecimal montant = new BigDecimal("-10.00");
 
-        doThrow(new IllegalArgumentException("Montant invalide"))
-                .when(compteBancaireService).retirer(numeroCompte, montant);
-
         mockMvc.perform(post("/comptebancaire/{numeroCompte}/retirer", numeroCompte)
                 .param("montant", montant.toString()))
                 .andExpect(status().isBadRequest())
-                .andExpect(content().string("Erreur lors du retrait: Montant invalide"));
+                .andExpect(content().string("Le montant doit être supérieur à zéro"));
     }
 }
