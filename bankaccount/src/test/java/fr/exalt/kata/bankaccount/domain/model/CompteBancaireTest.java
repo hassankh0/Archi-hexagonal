@@ -2,6 +2,7 @@ package fr.exalt.kata.bankaccount.domain.model;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import java.math.BigDecimal;
 
@@ -113,5 +114,49 @@ class CompteBancaireTest {
 
         assertEquals("Solde insuffisant", exception.getMessage());
         assertEquals(new BigDecimal("-50.00"), compteBancaire.getSolde());
+    }
+
+    @Test
+    void getTypeCompte_should_return_compte_courant() {
+        CompteBancaire compteBancaire = new CompteBancaire("ACC-001", new BigDecimal("100.00"));
+
+        assertEquals("Compte Courant", compteBancaire.getTypeCompte());
+    }
+
+    @Test
+    void genererReleve_should_return_releve_with_account_info() {
+        CompteBancaire compteBancaire = new CompteBancaire("ACC-001", new BigDecimal("1000.00"));
+
+        Releve releve = compteBancaire.genererReleve();
+
+        assertNotNull(releve);
+        assertEquals("Compte Courant", releve.getTypeCompte());
+        assertEquals("ACC-001", releve.getNumeroCompte());
+        assertEquals(0, new BigDecimal("1000.00").compareTo(releve.getSolde()));
+    }
+
+    @Test
+    void genererReleve_should_track_operations() {
+        CompteBancaire compteBancaire = new CompteBancaire("ACC-001", new BigDecimal("1000.00"));
+
+        compteBancaire.deposer(new BigDecimal("500.00"));
+        compteBancaire.retirer(new BigDecimal("200.00"));
+
+        Releve releve = compteBancaire.genererReleve();
+
+        assertEquals(2, releve.getOperations().size());
+    }
+
+    @Test
+    void genererReleve_operations_should_be_in_antichronological_order() {
+        CompteBancaire compteBancaire = new CompteBancaire("ACC-001", new BigDecimal("1000.00"));
+
+        compteBancaire.deposer(new BigDecimal("100.00"));
+        compteBancaire.retirer(new BigDecimal("50.00"));
+
+        Releve releve = compteBancaire.genererReleve();
+
+        assertEquals(Operation.Type.RETRAIT, releve.getOperations().get(0).getType());
+        assertEquals(Operation.Type.DEPOT, releve.getOperations().get(1).getType());
     }
 }

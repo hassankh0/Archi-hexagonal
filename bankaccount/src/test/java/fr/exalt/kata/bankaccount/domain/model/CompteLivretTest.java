@@ -237,4 +237,11 @@ class CompteLivretTest {
 
         assertEquals(BigDecimal.ZERO, livret.getMontantDecouvertAutoriser());
     }
+
+    @Test
+    void getTypeCompte_should_return_livret_d_epargne() {
+        CompteLivret livret = new CompteLivret("LIVRET-001", new BigDecimal("1000.00"));
+
+        assertEquals("Livret d'Épargne", livret.getTypeCompte());
+    }
 }

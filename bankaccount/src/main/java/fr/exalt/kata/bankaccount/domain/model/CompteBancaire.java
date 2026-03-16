@@ -1,8 +1,10 @@
 package fr.exalt.kata.bankaccount.domain.model;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class CompteBancaire {
     private String numeroCompte;
@@ -34,6 +36,23 @@ public class CompteBancaire {
 
     public BigDecimal getSolde() {
         return solde;
+    }
+
+    protected String getTypeCompte() {
+        return "Compte Courant";
+    }
+
+    public Releve genererReleve() {
+        LocalDateTime maintenant = LocalDateTime.now();
+        LocalDateTime dateDebut = maintenant.minusMonths(1);
+        
+        List<Operation> operationsMois = operations.stream()
+                .filter(op -> op.getDate().isAfter(dateDebut) && op.getDate().isBefore(maintenant) || op.getDate().isEqual(maintenant))
+                .sorted((op1, op2) -> op2.getDate().compareTo(op1.getDate()))
+                .collect(Collectors.toList());
+        
+        String typeCompte = getTypeCompte();
+        return new Releve(typeCompte, numeroCompte, solde, maintenant, operationsMois);
     }
 
     protected boolean canDeposer(BigDecimal montant) {
