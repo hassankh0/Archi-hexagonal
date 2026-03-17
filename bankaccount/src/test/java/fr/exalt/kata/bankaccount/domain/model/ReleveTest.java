@@ -9,11 +9,14 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+@DisplayName("Tests du modèle Relevé (Relevé mensuel)")
 class ReleveTest {
 
     @Test
+    @DisplayName("Doit enregistrer le type de compte dans le relevé")
     void releve_should_store_type_compte() {
         List<Operation> operations = new ArrayList<>();
         Releve releve = new Releve("Compte Courant", "ACC-001", new BigDecimal("1000.00"), 
@@ -23,6 +26,7 @@ class ReleveTest {
     }
 
     @Test
+    @DisplayName("Doit enregistrer le numéro de compte dans le relevé")
     void releve_should_store_numero_compte() {
         List<Operation> operations = new ArrayList<>();
         Releve releve = new Releve("Compte Courant", "ACC-001", new BigDecimal("1000.00"), 
@@ -32,6 +36,7 @@ class ReleveTest {
     }
 
     @Test
+    @DisplayName("Doit enregistrer le solde du compte dans le relevé")
     void releve_should_store_solde() {
         List<Operation> operations = new ArrayList<>();
         BigDecimal solde = new BigDecimal("1500.00");
@@ -42,6 +47,7 @@ class ReleveTest {
     }
 
     @Test
+    @DisplayName("Doit enregistrer la date d'émission du relevé")
     void releve_should_store_date_emission() {
         LocalDateTime dateEmission = LocalDateTime.of(2026, 3, 16, 10, 30);
         List<Operation> operations = new ArrayList<>();
@@ -52,6 +58,7 @@ class ReleveTest {
     }
 
     @Test
+    @DisplayName("Doit enregistrer la liste des opérations dans le relevé")
     void releve_should_store_operations() {
         LocalDateTime date = LocalDateTime.now();
         List<Operation> operations = new ArrayList<>();
@@ -65,6 +72,7 @@ class ReleveTest {
     }
 
     @Test
+    @DisplayName("Doit retourner une copie de la liste des opérations, pas une référence")
     void releve_getOperations_should_return_copy_not_reference() {
         LocalDateTime date = LocalDateTime.now();
         List<Operation> operations = new ArrayList<>();
@@ -80,6 +88,7 @@ class ReleveTest {
     }
 
     @Test
+    @DisplayName("Doit formater les détails du relevé dans toString")
     void releve_toString_should_contain_type_and_numero() {
         LocalDateTime date = LocalDateTime.now();
         List<Operation> operations = new ArrayList<>();
