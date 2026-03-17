@@ -20,6 +20,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import fr.exalt.kata.bankaccount.application.port.out.CompteBancaireRepository;
 import fr.exalt.kata.bankaccount.domain.model.CompteBancaire;
+import fr.exalt.kata.bankaccount.domain.model.Releve;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("Tests du service CompteBancaire")
@@ -84,6 +85,34 @@ class CompteBancaireServiceTest {
 
             assertEquals("Compte bancaire non trouvé", exception.getMessage());
             verify(compteBancaireRepository, never()).save(ArgumentMatchers.any());
+        }
+    }
+
+    @Nested
+    @DisplayName("Récupération du relevé")
+    class ObtenirReleveTests {
+        @Test
+        @DisplayName("Doit retourner le relevé du compte")
+        void obtenirReleve_should_return_releve() {
+            CompteBancaire compteBancaire = new CompteBancaire("ACC-001", new BigDecimal("1000.00"));
+            when(compteBancaireRepository.findByNumeroCompte("ACC-001")).thenReturn(Optional.of(compteBancaire));
+
+            Releve releve = compteBancaireService.obtenirReleve("ACC-001");
+
+            assertEquals("ACC-001", releve.getNumeroCompte());
+            assertEquals(new BigDecimal("1000.00"), releve.getSolde());
+            assertEquals("Compte Courant", releve.getTypeCompte());
+        }
+
+        @Test
+        @DisplayName("Doit lever une exception si le compte n'existe pas")
+        void obtenirReleve_should_throw_when_account_is_not_found() {
+            when(compteBancaireRepository.findByNumeroCompte("ACC-404")).thenReturn(Optional.empty());
+
+            IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+                    () -> compteBancaireService.obtenirReleve("ACC-404"));
+
+            assertEquals("Compte bancaire non trouvé", exception.getMessage());
         }
     }
 }

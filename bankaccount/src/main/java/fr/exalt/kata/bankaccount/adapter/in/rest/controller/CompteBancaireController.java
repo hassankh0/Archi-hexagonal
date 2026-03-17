@@ -4,22 +4,24 @@ import java.math.BigDecimal;
 import java.util.UUID;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import fr.exalt.kata.bankaccount.application.port.in.CompteBancaireUserCase;
+import fr.exalt.kata.bankaccount.application.port.in.CompteBancaireUseCase;
 import fr.exalt.kata.bankaccount.domain.model.CompteBancaire;
+import fr.exalt.kata.bankaccount.domain.model.Releve;
 
 @RestController
 @RequestMapping("/comptebancaire")
 public class CompteBancaireController {
 
-    private final CompteBancaireUserCase compteBancaireService;
+    private final CompteBancaireUseCase compteBancaireService;
 
-    public CompteBancaireController(CompteBancaireUserCase compteBancaireService) {
+    public CompteBancaireController(CompteBancaireUseCase compteBancaireService) {
         this.compteBancaireService = compteBancaireService;
     }
 
@@ -122,6 +124,33 @@ public class CompteBancaireController {
             return ResponseEntity.ok(resultat);
         } catch (Exception e) {
             return ResponseEntity.badRequest().body("Erreur: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Récupère le relevé mensuel d'un compte bancaire identifié par son numéro.
+     *
+     * @param numeroCompte le numéro du compte bancaire
+     * @return une réponse HTTP contenant le relevé du compte
+     *
+     *         <p>
+     *         Codes de réponse possibles :
+     *         <ul>
+     *         <li>200 OK : Relevé récupéré avec succès</li>
+     *         <li>400 Bad Request : Numéro de compte invalide ou compte non trouvé</li>
+     *         </ul>
+     *         </p>
+     */
+    @GetMapping("/{numeroCompte}/releve")
+    public ResponseEntity<?> obtenirReleve(@PathVariable String numeroCompte) {
+        if (numeroCompte == null || numeroCompte.trim().isEmpty()) {
+            return ResponseEntity.badRequest().body("Le numéro de compte ne doit pas être vide");
+        }
+        try {
+            Releve releve = compteBancaireService.obtenirReleve(numeroCompte);
+            return ResponseEntity.ok(releve);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body("Erreur lors de la récupération du relevé: " + e.getMessage());
         }
     }
 }

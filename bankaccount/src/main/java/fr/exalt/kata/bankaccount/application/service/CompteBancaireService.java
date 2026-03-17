@@ -4,13 +4,14 @@ import java.math.BigDecimal;
 
 import org.springframework.stereotype.Service;
 
-import fr.exalt.kata.bankaccount.application.port.in.CompteBancaireUserCase;
+import fr.exalt.kata.bankaccount.application.port.in.CompteBancaireUseCase;
 import fr.exalt.kata.bankaccount.application.port.out.CompteBancaireRepository;
 import fr.exalt.kata.bankaccount.domain.model.CompteBancaire;
 import fr.exalt.kata.bankaccount.domain.model.CompteLivret;
+import fr.exalt.kata.bankaccount.domain.model.Releve;
 
 @Service
-public class CompteBancaireService implements CompteBancaireUserCase {
+public class CompteBancaireService implements CompteBancaireUseCase {
 
     private final CompteBancaireRepository compteBancaireRepository;
 
@@ -46,5 +47,12 @@ public class CompteBancaireService implements CompteBancaireUserCase {
         CompteLivret livret = new CompteLivret(numeroCompte, plafondDepot);
         compteBancaireRepository.save(livret);
         return livret;
+    }
+
+    @Override
+    public Releve obtenirReleve(String numeroCompte) {
+        CompteBancaire compteBancaire = compteBancaireRepository.findByNumeroCompte(numeroCompte)
+                .orElseThrow(() -> new IllegalArgumentException("Compte bancaire non trouvé"));
+        return compteBancaire.genererReleve();
     }
 }

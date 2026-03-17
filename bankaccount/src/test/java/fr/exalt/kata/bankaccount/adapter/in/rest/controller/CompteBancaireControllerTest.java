@@ -3,11 +3,13 @@ package fr.exalt.kata.bankaccount.adapter.in.rest.controller;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -18,8 +20,9 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import fr.exalt.kata.bankaccount.application.port.in.CompteBancaireUserCase;
+import fr.exalt.kata.bankaccount.application.port.in.CompteBancaireUseCase;
 import fr.exalt.kata.bankaccount.domain.model.CompteBancaire;
+import fr.exalt.kata.bankaccount.domain.model.Releve;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -30,7 +33,7 @@ class CompteBancaireControllerTest {
     private MockMvc mockMvc;
 
     @MockBean
-    private CompteBancaireUserCase compteBancaireService;
+    private CompteBancaireUseCase compteBancaireService;
 
     @Nested
     @DisplayName("POST /comptebancaire/{numeroCompte}/deposer")
@@ -247,6 +250,45 @@ class CompteBancaireControllerTest {
                     .param("plafondDepot", plafondDepot.toString()))
                     .andExpect(status().isBadRequest())
                     .andExpect(content().string("Le plafond doit être supérieur à zéro"));
+        }
+    }
+
+    @Nested
+    @DisplayName("GET /comptebancaire/{numeroCompte}/releve")
+    class ObtenirReleveTests {
+        @Test
+        @DisplayName("Doit retourner 200 Ok avec le relevé du compte")
+        void obtenirReleve_should_return_ok_on_success() throws Exception {
+            String numeroCompte = "ACC-001";
+            Releve releve = new Releve("Compte Courant", numeroCompte, new BigDecimal("1000.00"), 
+                    LocalDateTime.now(), new java.util.ArrayList<>());
+
+            when(compteBancaireService.obtenirReleve(numeroCompte))
+                    .thenReturn(releve);
+
+            mockMvc.perform(get("/comptebancaire/{numeroCompte}/releve", numeroCompte))
+                    .andExpect(status().isOk());
+        }
+
+        @Test
+        @DisplayName("Doit retourner 400 Bad Request si le compte n'existe pas")
+        void obtenirReleve_should_return_bad_request_when_account_not_found() throws Exception {
+            String numeroCompte = "ACC-404";
+
+            doThrow(new IllegalArgumentException("Compte bancaire non trouvé"))
+                    .when(compteBancaireService).obtenirReleve(numeroCompte);
+
+            mockMvc.perform(get("/comptebancaire/{numeroCompte}/releve", numeroCompte))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(content().string("Erreur lors de la récupération du relevé: Compte bancaire non trouvé"));
+        }
+
+        @Test
+        @DisplayName("Doit retourner 400 Bad Request si le numéro de compte est vide")
+        void obtenirReleve_should_return_bad_request_when_numero_compte_empty() throws Exception {
+            mockMvc.perform(get("/comptebancaire/ /releve"))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(content().string("Le numéro de compte ne doit pas être vide"));
         }
     }
 }
