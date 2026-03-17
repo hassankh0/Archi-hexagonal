@@ -94,6 +94,26 @@ public class CompteBancaireController {
         }
     }
 
+    /**
+     * Crée un compte courant avec un solde initial et un montant de découvert
+     * autorisé.
+     * 
+     * @param solde            le solde initial du compte (doit être supérieur ou
+     *                         égal à zéro)
+     * @param montantDecouvert le montant de découvert autorisé (doit être supérieur
+     *                         ou égal à zéro)
+     * @return une réponse HTTP contenant les détails du compte créé ou un message
+     *         d'erreur
+     * 
+     *         <p>
+     *         Codes de réponse possibles :
+     *         <ul>
+     *         <li>200 OK : Compte courant créé avec succès</li>
+     *         <li>400 Bad Request : Solde ou montant de découvert invalide</li>
+     *         </ul>
+     *         </p>
+     * 
+     */
     @PostMapping("/creer/courant")
     public ResponseEntity<?> creerCompteCourant(
             @RequestParam BigDecimal solde,
@@ -113,6 +133,21 @@ public class CompteBancaireController {
         }
     }
 
+    /**
+     * Crée un livret avec un plafond de dépôt spécifié.
+     * 
+     * @param plafondDepot le plafond de dépôt (doit être supérieur à zéro)
+     * @return une réponse HTTP contenant les détails du livret créé ou un message
+     *         d'erreur
+     * 
+     *         <p>
+     *         Codes de réponse possibles :
+     *         <ul>
+     *         <li>200 OK : Livret créé avec succès</li>
+     *         <li>400 Bad Request : Plafond de dépôt invalide</li>
+     *         </ul>
+     *         </p>
+     */
     @PostMapping("/creer/livret")
     public ResponseEntity<?> creerLivret(@RequestParam BigDecimal plafondDepot) {
         if (plafondDepot == null || plafondDepot.compareTo(BigDecimal.ZERO) <= 0) {
@@ -137,7 +172,8 @@ public class CompteBancaireController {
      *         Codes de réponse possibles :
      *         <ul>
      *         <li>200 OK : Relevé récupéré avec succès</li>
-     *         <li>400 Bad Request : Numéro de compte invalide ou compte non trouvé</li>
+     *         <li>400 Bad Request : Numéro de compte invalide ou compte non
+     *         trouvé</li>
      *         </ul>
      *         </p>
      */
