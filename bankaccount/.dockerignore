@@ -1,0 +1,10 @@
+.git
+.gitignore
+.vscode
+.idea
+target
+*.md
+docs
+node_modules
+.DS_Store
+Thumbs.db

@@ -1,0 +1,68 @@
+pipeline {
+    agent any
+
+    options {
+        buildDiscarder(logRotator(numToKeepStr: '5'))
+        timestamps()
+        timeout(time: 30, unit: 'MINUTES')
+    }
+
+    environment {
+        JAVA_VERSION = '21'
+        MAVEN_OPTS = '-Xmx1024m -XX:MaxPermSize=512m'
+    }
+
+    stages {
+        stage('Verification') {
+            steps {
+                echo 'VVerification du code'
+                checkout scm
+            }
+        }
+
+        stage('Construction et Tests') {
+            steps {
+                echo 'Construction et tests avec Maven'
+                sh '''
+                    cd bankaccount
+                    mvn clean test -B
+                '''
+            }
+        }
+        
+        // on peut ajouter une étape de verification de la qualité du code avec SonarQube
+        
+        stage('Construction Image Docker') {
+            when {
+                anyOf {
+                    branch 'main'
+                    branch 'develop'
+                }
+            }
+            steps {
+                echo 'Construction de l\'image Docker'
+                sh '''
+                    cd bankaccount
+                    docker build -t bankaccount:${BUILD_NUMBER} .
+                    docker tag bankaccount:${BUILD_NUMBER} bankaccount:latest
+                '''
+            }
+        }
+        // on peut ajouter une étape de stocker l'image Docker
+        // on peut ajouter une étape de déploiement sur un environnement de test
+    }
+
+    post {
+        always {
+            echo 'Génération des rapports de test'
+            junit testResults: '**/target/surefire-reports/*.xml', allowEmptyResults: false
+            cleanWs()
+        }
+        success {
+            echo 'Pipeline réussi!'
+        }
+        failure {
+            echo 'Pipeline échoué!'
+        }
+    }
+}
